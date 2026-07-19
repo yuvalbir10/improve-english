@@ -13,6 +13,11 @@ const IDIOM_PROGRESS_KEY = "improve-english-idioms-progress-v1"; // idioms statu
 const FREQ_CACHE_KEY = "eng-freq-list-v1";                 // downloaded word list
 const DETAILS_CACHE_KEY = "eng-details-v1";                // {word: {he, example, pos}}
 const IDIOM_HE_KEY = "eng-idiom-he-v1";                    // {idiom: hebrew}
+const AUTH_KEY = "improve-english-auth-v1";               // "1" once this device has logged in
+// SHA-256 of the site password. Soft gate only (client-side): raises the
+// bar vs plaintext, but is not real security. Change by replacing this hash.
+const PASSWORD_HASH = "43b145c30e20cb4d783ac6435b736ee7a5230129f9e9d52a218f9d65e199c39c";
+function isAuthed() { try { return localStorage.getItem(AUTH_KEY) === "1"; } catch { return false; } }
 
 const FREQ_URL =
   "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt";
@@ -400,6 +405,7 @@ function activeDeck() {
   return document.getElementById("view-idioms").classList.contains("active") ? decks.idioms : decks.words;
 }
 document.addEventListener("keydown", (e) => {
+  if (!isAuthed()) return; // ignore shortcuts while the login gate is up
   const t = e.target;
   if (t && (t.tagName === "SELECT" || t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
   activeDeck().handleKey(e);
@@ -533,6 +539,53 @@ document.getElementById("restore-input").addEventListener("change", (e) => {
   if (file) importBackup(file);
   e.target.value = ""; // allow re-selecting the same file later
 });
+
+/* ============================================================
+   Login gate (soft, client-side).
+   First visit on a device asks for the password; after a correct
+   entry we set AUTH_KEY so the device stays signed in.
+   ============================================================ */
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function unlockApp() {
+  try { localStorage.setItem(AUTH_KEY, "1"); } catch { /* ignore */ }
+  document.documentElement.classList.add("authed");
+}
+
+(function initLoginGate() {
+  const form = document.getElementById("login-form");
+  const input = document.getElementById("login-password");
+  const error = document.getElementById("login-error");
+  if (!form) return;
+
+  // Already signed in? Make sure the gate is hidden and stop here.
+  if (isAuthed()) { document.documentElement.classList.add("authed"); return; }
+
+  // Not signed in: focus the field for convenience.
+  setTimeout(() => input && input.focus(), 50);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    error.classList.add("hidden");
+    const entered = (input.value || "").trim();
+    if (!entered) return;
+    let hash = "";
+    try { hash = await sha256Hex(entered); } catch { /* crypto unavailable */ }
+    if (hash === PASSWORD_HASH) {
+      unlockApp();
+    } else {
+      error.classList.remove("hidden");
+      input.value = "";
+      input.focus();
+    }
+  });
+})();
 
 /* ---------- Init ---------- */
 requestPersistentStorage();
