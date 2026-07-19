@@ -1,5 +1,5 @@
 // Bump this on every deploy that changes app-shell files so old caches get evicted.
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `improve-english-${CACHE_VERSION}`;
 
 // Same-origin files needed to run the app offline.

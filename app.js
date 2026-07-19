@@ -459,6 +459,82 @@ async function loadWordList() {
   }
 }
 
+/* ============================================================
+   Progress durability: persistence + backup / restore.
+   ------------------------------------------------------------
+   Progress lives in localStorage and already survives app
+   updates (deploys only refresh cached code, not localStorage).
+   These helpers guard against the remaining risks: storage
+   eviction, reinstalling the app, clearing browser data,
+   losing the device, or moving to a different domain.
+   ============================================================ */
+
+// Keys that make up a user's saved state. FREQ_CACHE_KEY (the big
+// re-downloadable word list) is deliberately excluded to keep
+// backups small. Never rename these keys or old progress orphans.
+const BACKUP_KEYS = [DB_KEY, IDIOM_PROGRESS_KEY, DETAILS_CACHE_KEY, IDIOM_HE_KEY];
+
+// Ask the browser to keep our data even under storage pressure.
+// On installed PWAs this is usually granted silently.
+async function requestPersistentStorage() {
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      const already = await navigator.storage.persisted();
+      if (!already) await navigator.storage.persist();
+    }
+  } catch { /* not supported — ignore */ }
+}
+
+function exportBackup() {
+  const data = { app: "improve-my-english", version: 1, exportedAt: new Date().toISOString(), store: {} };
+  for (const k of BACKUP_KEYS) {
+    const v = localStorage.getItem(k);
+    if (v !== null) data.store[k] = v;
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `improve-english-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const store = data && data.store;
+      if (!store || typeof store !== "object") throw new Error("Not a valid backup file.");
+      const keys = Object.keys(store).filter((k) => BACKUP_KEYS.includes(k));
+      if (!keys.length) throw new Error("No recognizable progress in this file.");
+      if (!confirm("Restore this backup? It will replace the progress currently on this device.")) return;
+      for (const k of keys) localStorage.setItem(k, store[k]);
+      alert("Backup restored. Reloading…");
+      location.reload();
+    } catch (err) {
+      alert("Could not restore: " + err.message);
+    }
+  };
+  reader.onerror = () => alert("Could not read that file.");
+  reader.readAsText(file);
+}
+
+document.getElementById("backup-btn").addEventListener("click", exportBackup);
+document.getElementById("restore-btn").addEventListener("click", () =>
+  document.getElementById("restore-input").click()
+);
+document.getElementById("restore-input").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (file) importBackup(file);
+  e.target.value = ""; // allow re-selecting the same file later
+});
+
 /* ---------- Init ---------- */
+requestPersistentStorage();
 decks.idioms.refresh(false);
 loadWordList();
