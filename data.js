@@ -1,0 +1,108 @@
+/* ============================================================
+   DATA: Words and Idioms
+   - rank: 1..5  (5 = more impressive / "better" word -> shown first)
+   - topic: thematic group (just informational)
+   - he:    Hebrew translation
+   - example: example sentence in English
+   ============================================================ */
+
+const FALLBACK_WORDS = [
+  // rank 5 — sophisticated, makes you sound smart
+  { word: "ubiquitous", pos: "adj", rank: 5, topic: "Description", he: "נמצא בכל מקום, נפוץ מאוד", example: "Smartphones have become ubiquitous in modern life." },
+  { word: "ephemeral", pos: "adj", rank: 5, topic: "Time", he: "בן חלוף, ארעי", example: "Fame can be ephemeral, here today and gone tomorrow." },
+  { word: "meticulous", pos: "adj", rank: 5, topic: "Character", he: "קפדן, דקדקן", example: "She is meticulous about checking every detail before submitting." },
+  { word: "pragmatic", pos: "adj", rank: 5, topic: "Thinking", he: "מעשי, פרגמטי", example: "We need a pragmatic solution, not a perfect one." },
+  { word: "nuance", pos: "noun", rank: 5, topic: "Thinking", he: "ניואנס, דקות, גוון עדין", example: "He missed the nuance of her sarcastic remark." },
+  { word: "candid", pos: "adj", rank: 5, topic: "Character", he: "כן, גלוי לב", example: "I appreciate your candid feedback on my work." },
+  { word: "resilient", pos: "adj", rank: 5, topic: "Character", he: "עמיד, חסון, מתאושש", example: "Children are remarkably resilient after setbacks." },
+  { word: "ambiguous", pos: "adj", rank: 5, topic: "Thinking", he: "דו-משמעי, מעורפל", example: "His answer was ambiguous and left us confused." },
+  { word: "coherent", pos: "adj", rank: 5, topic: "Communication", he: "קוהרנטי, הגיוני, מלוכד", example: "She gave a clear and coherent explanation of the plan." },
+  { word: "inevitable", pos: "adj", rank: 5, topic: "Thinking", he: "בלתי נמנע", example: "Change is inevitable, so we'd better prepare for it." },
+  { word: "profound", pos: "adj", rank: 5, topic: "Thinking", he: "עמוק, מעמיק", example: "The book had a profound impact on how I see the world." },
+  { word: "scrutinize", pos: "verb", rank: 5, topic: "Thinking", he: "לבחון בקפידה, לבדוק היטב", example: "Auditors scrutinize every transaction for errors." },
+  { word: "articulate", pos: "verb/adj", rank: 5, topic: "Communication", he: "לבטא בבירור / רהוט", example: "She can articulate complex ideas in simple words." },
+  { word: "diligent", pos: "adj", rank: 5, topic: "Character", he: "חרוץ, שקדן", example: "He is a diligent worker who never cuts corners." },
+  { word: "versatile", pos: "adj", rank: 5, topic: "Description", he: "רב-תכליתי, ורסטילי", example: "A smartphone is a versatile tool for work and play." },
+  { word: "compelling", pos: "adj", rank: 5, topic: "Communication", he: "משכנע, סוחף", example: "She made a compelling argument for changing the policy." },
+  { word: "intricate", pos: "adj", rank: 5, topic: "Description", he: "מורכב, סבוך, עדין", example: "The watch has an intricate mechanism inside." },
+  { word: "viable", pos: "adj", rank: 5, topic: "Thinking", he: "בר-ביצוע, בר-קיימא", example: "Solar power is now a viable alternative to coal." },
+  { word: "tedious", pos: "adj", rank: 5, topic: "Description", he: "מייגע, משעמם", example: "Filling out the forms was a tedious task." },
+  { word: "spontaneous", pos: "adj", rank: 5, topic: "Character", he: "ספונטני, מאולתר", example: "We took a spontaneous trip to the beach." },
+
+  // rank 4 — strong, common in good writing/speech
+  { word: "abundant", pos: "adj", rank: 4, topic: "Description", he: "שופע, בשפע", example: "The region has abundant natural resources." },
+  { word: "reluctant", pos: "adj", rank: 4, topic: "Character", he: "מהסס, לא ששׂ", example: "He was reluctant to admit his mistake." },
+  { word: "thorough", pos: "adj", rank: 4, topic: "Character", he: "יסודי, מקיף", example: "The doctor did a thorough examination." },
+  { word: "feasible", pos: "adj", rank: 4, topic: "Thinking", he: "בר-ביצוע, ישים", example: "Is it feasible to finish the project by Friday?" },
+  { word: "endorse", pos: "verb", rank: 4, topic: "Communication", he: "לתמוך, להמליץ, לאשר", example: "Several celebrities endorse the new product." },
+  { word: "mitigate", pos: "verb", rank: 4, topic: "Thinking", he: "להקל, למתן, לצמצם", example: "We planted trees to mitigate the effects of pollution." },
+  { word: "advocate", pos: "verb/noun", rank: 4, topic: "Communication", he: "לתמוך / תומך, סנגור", example: "She advocates for equal rights at work." },
+  { word: "comprehensive", pos: "adj", rank: 4, topic: "Description", he: "מקיף, כולל", example: "The report gives a comprehensive overview of the market." },
+  { word: "deteriorate", pos: "verb", rank: 4, topic: "Change", he: "להידרדר, להחמיר", example: "His health began to deteriorate last winter." },
+  { word: "enhance", pos: "verb", rank: 4, topic: "Change", he: "לשפר, לשדרג", example: "These changes will enhance the user experience." },
+  { word: "inherent", pos: "adj", rank: 4, topic: "Thinking", he: "מובנה, טבוע, מהותי", example: "There are inherent risks in any investment." },
+  { word: "subtle", pos: "adj", rank: 4, topic: "Description", he: "עדין, דק, מעודן", example: "There was a subtle difference between the two photos." },
+  { word: "tangible", pos: "adj", rank: 4, topic: "Description", he: "מוחשי, ממשי", example: "We need tangible results, not just promises." },
+  { word: "prevalent", pos: "adj", rank: 4, topic: "Description", he: "רווח, נפוץ", example: "This habit is prevalent among teenagers." },
+  { word: "consensus", pos: "noun", rank: 4, topic: "Communication", he: "הסכמה כללית, קונצנזוס", example: "The team reached a consensus after a long discussion." },
+  { word: "anticipate", pos: "verb", rank: 4, topic: "Thinking", he: "לצפות, לחזות מראש", example: "We anticipate strong demand for the new model." },
+  { word: "obstacle", pos: "noun", rank: 4, topic: "Thinking", he: "מכשול, מחסום", example: "Lack of funding was the biggest obstacle." },
+  { word: "diverse", pos: "adj", rank: 4, topic: "Description", he: "מגוון, מרובה", example: "The city has a diverse population." },
+  { word: "essential", pos: "adj", rank: 4, topic: "Description", he: "חיוני, הכרחי", example: "Water is essential for life." },
+  { word: "significant", pos: "adj", rank: 4, topic: "Description", he: "משמעותי, ניכר", example: "There was a significant rise in prices this year." },
+
+  // rank 3 — useful everyday upgrades
+  { word: "accurate", pos: "adj", rank: 3, topic: "Description", he: "מדויק", example: "Please give me an accurate estimate of the cost." },
+  { word: "consistent", pos: "adj", rank: 3, topic: "Character", he: "עקבי, אחיד", example: "Try to be consistent with your practice." },
+  { word: "efficient", pos: "adj", rank: 3, topic: "Description", he: "יעיל", example: "The new engine is more efficient and uses less fuel." },
+  { word: "reliable", pos: "adj", rank: 3, topic: "Character", he: "אמין", example: "He is a reliable friend you can always count on." },
+  { word: "appropriate", pos: "adj", rank: 3, topic: "Description", he: "מתאים, הולם", example: "That joke wasn't appropriate for the meeting." },
+  { word: "obvious", pos: "adj", rank: 3, topic: "Thinking", he: "ברור, מובן מאליו", example: "It was obvious that he was tired." },
+  { word: "improve", pos: "verb", rank: 3, topic: "Change", he: "לשפר, להשתפר", example: "I want to improve my English this year." },
+  { word: "achieve", pos: "verb", rank: 3, topic: "Action", he: "להשיג, להגשים", example: "With effort you can achieve your goals." },
+  { word: "encourage", pos: "verb", rank: 3, topic: "Communication", he: "לעודד", example: "My teacher always encourages me to ask questions." },
+  { word: "maintain", pos: "verb", rank: 3, topic: "Action", he: "לשמור, לתחזק", example: "It is hard to maintain a healthy diet while traveling." },
+  { word: "require", pos: "verb", rank: 3, topic: "Action", he: "לדרוש, להזדקק", example: "This job requires a lot of patience." },
+  { word: "suggest", pos: "verb", rank: 3, topic: "Communication", he: "להציע, לרמוז", example: "Can you suggest a good restaurant nearby?" },
+  { word: "available", pos: "adj", rank: 3, topic: "Description", he: "זמין, פנוי", example: "Are you available for a quick call?" },
+  { word: "various", pos: "adj", rank: 3, topic: "Description", he: "שונים, מגוונים", example: "We discussed the topic from various angles." },
+  { word: "approximately", pos: "adv", rank: 3, topic: "Description", he: "בערך, בקירוב", example: "The trip takes approximately two hours." },
+  { word: "regardless", pos: "adv", rank: 3, topic: "Thinking", he: "ללא קשר, בכל מקרה", example: "We will go regardless of the weather." },
+  { word: "therefore", pos: "adv", rank: 3, topic: "Communication", he: "לכן, על כן", example: "It was raining; therefore, we stayed inside." },
+  { word: "despite", pos: "prep", rank: 3, topic: "Communication", he: "למרות", example: "Despite the noise, she kept working." },
+  { word: "however", pos: "adv", rank: 3, topic: "Communication", he: "עם זאת, אולם", example: "I wanted to come; however, I was too busy." },
+  { word: "convenient", pos: "adj", rank: 3, topic: "Description", he: "נוח, מתאים", example: "Is this a convenient time to talk?" }
+];
+
+const IDIOMS = [
+  { idiom: "A blessing in disguise", rank: 5, he: "ברכה שמתחפשת לקללה; דבר טוב שנראה רע בהתחלה", example: "Losing that job was a blessing in disguise — it pushed me to start my own business." },
+  { idiom: "The ball is in your court", rank: 5, he: "הכדור במגרש שלך; ההחלטה עכשיו בידיך", example: "I've made my offer, so now the ball is in your court." },
+  { idiom: "Bite the bullet", rank: 5, he: "לקחת את עצמך בידיים ולעשות דבר קשה", example: "I hate going to the dentist, but I'll just bite the bullet and book an appointment." },
+  { idiom: "Cut to the chase", rank: 5, he: "לגשת ישר לעניין", example: "We don't have much time, so let me cut to the chase." },
+  { idiom: "The best of both worlds", rank: 5, he: "ליהנות משני העולמות / מכל היתרונות", example: "Working from home gives me the best of both worlds: focus and family time." },
+  { idiom: "Hit the nail on the head", rank: 5, he: "לקלוע בדיוק למטרה, לומר בדיוק את הנקודה", example: "You hit the nail on the head — that's exactly the problem." },
+  { idiom: "On the same page", rank: 5, he: "להיות מתואמים, להבין אותו דבר", example: "Before we start, let's make sure we're all on the same page." },
+  { idiom: "Get the ball rolling", rank: 5, he: "להתחיל את התהליך, להניע עניינים", example: "Let's get the ball rolling and schedule the first meeting." },
+  { idiom: "Think outside the box", rank: 5, he: "לחשוב בצורה יצירתית ולא שגרתית", example: "To solve this, we need to think outside the box." },
+  { idiom: "A piece of cake", rank: 4, he: "קלי קלות, משימה קלה מאוד", example: "The exam was a piece of cake." },
+  { idiom: "Once in a blue moon", rank: 4, he: "אחת לעידן ועידנים, לעיתים נדירות מאוד", example: "He visits us once in a blue moon." },
+  { idiom: "Break the ice", rank: 4, he: "לשבור את הקרח, להפיג מתיחות בהיכרות", example: "He told a joke to break the ice at the meeting." },
+  { idiom: "Under the weather", rank: 4, he: "מרגיש לא טוב, חולה קצת", example: "I'm feeling a bit under the weather today." },
+  { idiom: "Burn the midnight oil", rank: 4, he: "לעבוד עד שעות מאוחרות בלילה", example: "She burned the midnight oil to finish the report." },
+  { idiom: "Costs an arm and a leg", rank: 4, he: "עולה הון תועפות", example: "That new phone costs an arm and a leg." },
+  { idiom: "Once bitten, twice shy", rank: 4, he: "מי שנכווה ברותחין נזהר בצוננין", example: "After his first business failed, he's careful now — once bitten, twice shy." },
+  { idiom: "Let the cat out of the bag", rank: 4, he: "לחשוף סוד בטעות", example: "She let the cat out of the bag about the surprise party." },
+  { idiom: "The tip of the iceberg", rank: 4, he: "קצה הקרחון, חלק קטן מבעיה גדולה", example: "These complaints are just the tip of the iceberg." },
+  { idiom: "Add fuel to the fire", rank: 4, he: "לשפוך שמן על המדורה, להחמיר מצב", example: "Shouting at him only added fuel to the fire." },
+  { idiom: "Speak of the devil", rank: 4, he: "מדברים על החמור (והנה הוא בא)", example: "Speak of the devil — we were just talking about you!" },
+  { idiom: "Beat around the bush", rank: 4, he: "לסובב את הנושא, להתחמק מהעיקר", example: "Stop beating around the bush and tell me what happened." },
+  { idiom: "Pull yourself together", rank: 4, he: "להתעשת, לשלוט בעצמך", example: "Pull yourself together — we have a lot of work to do." },
+  { idiom: "Call it a day", rank: 3, he: "לסיים לעבוד להיום", example: "We've done enough; let's call it a day." },
+  { idiom: "Easier said than done", rank: 3, he: "קל לומר, קשה לעשות", example: "Saving money sounds simple, but it's easier said than done." },
+  { idiom: "In the long run", rank: 3, he: "בטווח הארוך", example: "Studying now will pay off in the long run." },
+  { idiom: "Keep an eye on", rank: 3, he: "להשגיח על, לשמור עין על", example: "Can you keep an eye on my bag for a minute?" },
+  { idiom: "Out of the blue", rank: 3, he: "פתאום, בלי שום אזהרה", example: "He called me out of the blue after ten years." },
+  { idiom: "On second thought", rank: 3, he: "במחשבה שנייה", example: "On second thought, let's take the train instead." },
+  { idiom: "Get cold feet", rank: 3, he: "לקבל רגליים קרות, לחשוש ברגע האחרון", example: "He got cold feet right before the wedding." },
+  { idiom: "Make ends meet", rank: 3, he: "לגמור את החודש, להסתדר כלכלית", example: "With two kids, it's hard to make ends meet." }
+];

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Improve My English</title>
+
+  <!-- PWA: installable + themed -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Eng Words" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>📘 Improve My English</h1>
+    <nav class="menu">
+      <button class="menu-btn active" data-view="words">Words</button>
+      <button class="menu-btn" data-view="idioms">Idiom Expressions</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===================== WORDS VIEW ===================== -->
+    <section id="view-words" class="view active">
+      <div class="toolbar">
+        <label class="field">
+          <span>Show:</span>
+          <select id="words-filter">
+            <option value="new">New words (not seen yet)</option>
+            <option value="all-seen">All words I've seen</option>
+            <option value="know">✅ Know</option>
+            <option value="neutral">🤔 Neutral</option>
+            <option value="dontknow">❌ Don't know</option>
+            <option value="everything">Everything</option>
+          </select>
+        </label>
+        <button id="words-undo" class="undo-btn" disabled title="Undo last swipe (Ctrl+Z)">↩︎ Undo last swipe</button>
+        <div class="progress" id="words-progress"></div>
+      </div>
+
+      <div id="words-card-area" class="card-area"></div>
+
+      <div id="words-empty" class="empty-state hidden">
+        <p>🎉 Nothing to show for this filter.</p>
+        <p class="muted">Try another option in "Show:" above.</p>
+      </div>
+    </section>
+
+    <!-- ===================== IDIOMS VIEW ===================== -->
+    <section id="view-idioms" class="view">
+      <div class="toolbar">
+        <label class="field">
+          <span>Show:</span>
+          <select id="idioms-filter">
+            <option value="new">New idioms (not seen yet)</option>
+            <option value="all-seen">All idioms I've seen</option>
+            <option value="know">✅ Know</option>
+            <option value="neutral">🤔 Neutral</option>
+            <option value="dontknow">❌ Don't know</option>
+            <option value="everything">Everything</option>
+          </select>
+        </label>
+        <button id="idioms-undo" class="undo-btn" disabled title="Undo last swipe (Ctrl+Z)">↩︎ Undo last swipe</button>
+        <div class="progress" id="idioms-progress"></div>
+      </div>
+
+      <div id="idioms-card-area" class="card-area"></div>
+
+      <div id="idioms-empty" class="empty-state hidden">
+        <p>🎉 Nothing to show for this filter.</p>
+        <p class="muted">Try another option in "Show:" above.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="reset-hint" class="muted">Your progress is saved on this device.</span>
+    <button id="reset-btn" class="link-btn">Reset all progress</button>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="idioms-data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch((err) => {
+          console.warn("Service worker registration failed:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
